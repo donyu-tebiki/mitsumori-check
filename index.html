@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>システム開発の見積もり 妥当性チェック｜発注側が確かめる点を出す無料ツール</title>
+<meta name="description" content="システム開発の見積もりが妥当か、発注する側が確かめるための無料ツール。総額・工程ごとの金額・人月・保守の年額を入れると、ベンダーに確かめる点と聞き方の例が出ます。入力した数字は外に送りません。">
+<link rel="canonical" href="https://donyu-tebiki.github.io/mitsumori-check/">
+<meta property="og:title" content="システム開発の見積もり 妥当性チェック">
+<meta property="og:description" content="発注する側が、見積もりについてベンダーに確かめる点を出す無料ツール。入力した数字は外に送りません。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://donyu-tebiki.github.io/mitsumori-check/">
+<style>
+:root {
+  --bg: #fafaf8; --surface: #ffffff; --text: #1f2328; --muted: #5b6370;
+  --line: #d8dbe0; --accent: #1f5fa8; --accent-weak: #e8f0fa;
+  --warn: #9a5b00; --warn-bg: #fff5e0; --ok: #2f6b3a; --ok-bg: #eaf5ec;
+  --na: #5b6370; --na-bg: #f1f2f4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171a; --surface: #1d2024; --text: #e6e8eb; --muted: #a3aab4;
+    --line: #353a41; --accent: #7fb0ea; --accent-weak: #1e2b3b;
+    --warn: #f0b860; --warn-bg: #33281a; --ok: #8fd19e; --ok-bg: #1d2e21;
+    --na: #a3aab4; --na-bg: #262a2f;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  line-height: 1.75; font-size: 16px;
+}
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.5rem; line-height: 1.45; margin: 8px 0 8px; }
+h2 { font-size: 1.15rem; margin: 32px 0 12px; }
+h3 { font-size: 1rem; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.badge { display: inline-block; font-size: .8rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; }
+form, .card, .box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+form { padding: 20px 16px; }
+fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.hint { font-size: .88rem; color: var(--muted); margin: 0 0 8px; }
+.radio { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.radio label { display: flex; align-items: center; gap: 6px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+@media (max-width: 520px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.field label { display: block; font-size: .92rem; margin-bottom: 2px; }
+.input { display: flex; align-items: center; gap: 6px; }
+input[type="text"] {
+  width: 100%; min-width: 0; font: inherit; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--bg); color: var(--text); text-align: right;
+}
+input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.unit { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+.sum { font-size: .9rem; color: var(--muted); margin-top: 8px; }
+button {
+  font: inherit; font-weight: 700; color: #fff; background: var(--accent); border: 0;
+  border-radius: 8px; padding: 12px 20px; cursor: pointer; width: 100%;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button { color: #10151b; } }
+.error { color: var(--warn); font-weight: 700; margin-top: 10px; }
+#results { margin-top: 28px; }
+.summary { padding: 14px 16px; margin-bottom: 14px; }
+.card { padding: 16px; margin-bottom: 12px; border-left-width: 5px; }
+.card.warn { border-left-color: var(--warn); }
+.card.ok { border-left-color: var(--line); }
+.card.na { border-left-color: var(--line); }
+.tag { display: inline-block; font-size: .8rem; font-weight: 700; border-radius: 4px; padding: 0 8px; margin-bottom: 6px; }
+.warn .tag { color: var(--warn); background: var(--warn-bg); }
+.ok .tag { color: var(--na); background: var(--na-bg); }
+.info .tag { color: var(--accent); background: var(--accent-weak); }
+.card.info { border-left-color: var(--accent); }
+.copy { margin-top: 18px; }
+.copy textarea { width: 100%; min-height: 14em; font: inherit; font-size: .92rem; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+.copy button { width: auto; margin-top: 8px; padding: 8px 16px; }
+.copied { margin-left: 10px; color: var(--muted); font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.na .tag { color: var(--na); background: var(--na-bg); }
+.ask { background: var(--accent-weak); border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+.ask b { display: block; font-size: .85rem; }
+.src { font-size: .82rem; color: var(--muted); margin: 6px 0 0; }
+.more { font-size: .92rem; margin: 8px 0 0; }
+.box { padding: 16px; }
+.box ul { margin: 0; padding-left: 1.2em; }
+footer { margin-top: 40px; font-size: .85rem; color: var(--muted); }
+footer ol { padding-left: 1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">発注する側のための無料ツール</span>
+  <h1>システム開発の見積もり 妥当性チェック</h1>
+  <p class="lead">見積書の数字を入れると、<strong>ベンダーに確かめる点</strong>と、そのまま使える<strong>聞き方の例</strong>が出ます。「高い・安い」は判定しません。1社分の見積もりしか無いときにも使えます。</p>
+  <p class="hint">入力した数字は、このページの中だけで計算します。どこにも送らず、保存もしません。</p>
+
+  <form id="form" novalidate>
+    <fieldset>
+      <legend>1. 見積もりの段階</legend>
+      <p class="hint">段階によって、見積もりのぶれ幅が変わります。</p>
+      <div class="radio">
+        <label><input type="radio" name="stage" value="concept"> 構想・概算(要件がまだ固まっていない)</label>
+        <label><input type="radio" name="stage" value="proposal" checked> 提案書への回答(RFP を出した後)</label>
+        <label><input type="radio" name="stage" value="defined"> 要件定義が終わった後</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. 見積もりの総額(税抜)</legend>
+      <div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="total" placeholder="例: 1200" aria-label="見積もりの総額(万円)"><span class="unit">万円</span></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. 工程ごとの金額(見積書の内訳を全部)</legend>
+      <p class="hint">見積書の内訳を、近い工程に振り分けて<strong>全部</strong>入れてください。内訳が無く「一式」としか書かれていない金額は、最後の欄へ。内訳が書かれていなければ、空欄のままで構いません。</p>
+      <div class="grid">
+        <div class="field"><label for="p_req">要件定義</label><div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="p_req"><span class="unit">万円</span></div></div>
+        <div class="field"><label for="p_design">設計(基本・詳細)</label><div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="p_design"><span class="unit">万円</span></div></div>
+        <div class="field"><label for="p_build">製造(プログラムの作成)</label><div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="p_build"><span class="unit">万円</span></div></div>
+        <div class="field"><label for="p_test">テスト(結合テスト・総合テストなど)</label><div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="p_test"><span class="unit">万円</span></div></div>
+        <div class="field"><label for="p_migr">移行・導入(データ移行・研修など)</label><div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="p_migr"><span class="unit">万円</span></div></div>
+        <div class="field"><label for="p_pm">プロジェクト管理</label><div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="p_pm"><span class="unit">万円</span></div></div>
+        <div class="field"><label for="p_lump">内訳の無い「一式」・その他</label><div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="p_lump"><span class="unit">万円</span></div></div>
+      </div>
+      <p class="sum" id="sumline" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. 見積もりの工数(書いてあれば)</legend>
+      <p class="hint">「◯人月」と書かれた数字。人月は「1人が1か月働く量」です。人日で書かれていれば 20 で割ると目安の人月になります。</p>
+      <div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="mm" placeholder="例: 12" aria-label="見積もりの工数(人月)"><span class="unit">人月</span></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. 保守・運用の年額(書いてあれば)</legend>
+      <p class="hint">月額で書かれているときは 12 を掛けてください。</p>
+      <div class="input"><input type="text" inputmode="decimal" maxlength="16" autocomplete="off" id="maint" placeholder="例: 180" aria-label="保守・運用の年額(万円/年)"><span class="unit">万円/年</span></div>
+    </fieldset>
+
+    <button type="submit">確かめる点を出す</button>
+    <p class="error" id="error" role="alert" hidden></p>
+  </form>
+
+  <section id="results" hidden></section>
+
+  <h2>この結果の使い方</h2>
+  <div class="box">
+    <ul>
+      <li>出てきた「聞き方の例」を、次の打ち合わせの前にメールで送っておくと、その場で答えが出やすくなります。</li>
+      <li>目安から外れていても、それだけで高い・おかしいとは言えません。規模・業種・作り方で比率は動きます。<strong>外れている理由を、ベンダーの言葉で説明してもらうこと</strong>が目的です。</li>
+      <li>工程の目安は、主に大手の開発会社が提供したプロジェクトの<strong>工数</strong>の集計です。小規模な案件や、金額での比率とは一致しないことがあります。</li>
+      <li>比べる相手が1社分しか無いときは、他社の金額ではなく「自社で減る手間」と比べる方法があります(下の記事)。</li>
+    </ul>
+  </div>
+
+  <h2>あわせて読む</h2>
+  <div class="box">
+    <ul>
+      <li><a href="https://note.com/donyu_tebiki/n/n5e4980fdd992" data-goatcounter-click="out-note8">見積もりが妥当か、1社分しか無いとき。比べる相手は他社の金額ではなく、自社で減る手間です</a>(本文は無料)</li>
+      <li><a href="https://note.com/donyu_tebiki/n/n36498e035fb1" data-goatcounter-click="out-note6">見積もりが「一式」で内訳を出してくれないとき。いちばん金額が割れるデータ移行の3点を先に確かめる</a>(無料)</li>
+      <li><a href="https://note.com/donyu_tebiki/n/nd81338783ec5" data-goatcounter-click="out-note16">契約の前に手元に残す1枚。見積もりの前提になっている「数」の一覧</a>(本文は無料)</li>
+      <li><a href="https://note.com/donyu_tebiki/n/nf4d67e9caf37" data-goatcounter-click="out-rfp">RFP(提案依頼書)雛形＋書き方ガイド</a> —— 見積もりの前提をそろえて出すための雛形(有料)</li>
+      <li><a href="https://note.com/donyu_tebiki/n/nb8c84e15b913" data-goatcounter-click="out-req">要件定義レビュー＆合意チェックリスト</a> —— どこから先が追加費用かを線引きする道具(有料)</li>
+      <li><a href="https://note.com/donyu_tebiki/n/ndfa9d01b7a0a" data-goatcounter-click="out-set3">RFP・提案評価・要件定義レビューの3点セット</a>(有料)</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p><strong>目安の出典</strong></p>
+    <ol id="sources"></ol>
+    <p>このツールの目安は、公開されている調査と業界記事に基づく参考です。個別の見積もりの妥当性を保証するものではありません。</p>
+    <p>運営: <a href="https://note.com/donyu_tebiki" data-goatcounter-click="out-profile">システム導入のてびき</a>(現役ITコンサルタント(シニアマネージャー)が、発注する側の実務の型を書いています)</p>
+  </footer>
+</main>
+
+<script src="estimate.js"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.Estimate;
+  var FIELDS = { total: "total", mm: "mm", maint: "maint" };
+  E.PART_KEYS.forEach(function (k) { FIELDS[k] = "p_" + k; });
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fieldName(id) {
+    var box = $(id).closest(".field, fieldset");
+    return box.querySelector("label, legend").textContent.replace(/^\d+\.\s*/, "");
+  }
+  function link(l) {
+    var a = el("a", null, l.text);
+    a.href = l.url;
+    a.setAttribute("data-goatcounter-click", l.id);
+    return a;
+  }
+
+  var LABEL = { warn: "確かめる", ok: "目安から外れていない", na: "判定できない", info: "参考" };
+  function renderCard(c) {
+    var d = el("div", "card " + c.kind);
+    d.appendChild(el("span", "tag", LABEL[c.kind]));
+    d.appendChild(el("h3", null, c.title));
+    d.appendChild(el("p", null, c.finding));
+    if (c.ask) {
+      var a = el("div", "ask");
+      a.appendChild(el("b", null, "聞き方の例"));
+      a.appendChild(document.createTextNode("「" + c.ask + "」"));
+      d.appendChild(a);
+    }
+    if (c.src != null) d.appendChild(el("p", "src", "目安の出典: [" + (c.src + 1) + "] " + E.SOURCES[c.src]));
+    if (c.link) {
+      var m = el("p", "more");
+      m.appendChild(document.createTextNode("関連: "));
+      m.appendChild(link(c.link));
+      d.appendChild(m);
+    }
+    return d;
+  }
+
+  // 入力を読む。読めない欄があれば { error }
+  function readInput() {
+    var v = {}, keys = Object.keys(FIELDS);
+    for (var i = 0; i < keys.length; i++) {
+      var id = FIELDS[keys[i]], r = E.parseNum($(id).value, keys[i] === "mm" ? "mm" : "money");
+      if (r.error) {
+        return { error: { field: keys[i], message: r.error === "negative"
+          ? "「" + fieldName(id) + "」にマイナスの値は入れられません。"
+          : "「" + fieldName(id) + "」の値が数字として読めません。数字だけで入れてください(例: 1200)。" } };
+      }
+      v[keys[i]] = r.value;
+    }
+    var parts = {};
+    E.PART_KEYS.forEach(function (k) { parts[k] = v[k]; });
+    var st = document.querySelector('input[name="stage"]:checked');
+    return { input: { stage: st ? st.value : "proposal", total: v.total, mm: v.mm, maint: v.maint, parts: parts } };
+  }
+
+  function clearErrors() {
+    Object.keys(FIELDS).forEach(function (k) { $(FIELDS[k]).removeAttribute("aria-invalid"); });
+    $("error").hidden = true;
+    $("error").textContent = "";
+  }
+  function showError(err) {
+    var res = $("results");
+    res.hidden = true;
+    res.textContent = "";
+    var box = $("error");
+    box.hidden = false;
+    box.textContent = err.message;
+    var f = $(FIELDS[err.field]);
+    f.setAttribute("aria-invalid", "true");
+    f.focus();
+  }
+
+  function updateSum() {
+    var sum = 0, any = false;
+    E.PART_KEYS.forEach(function (k) { var r = E.parseNum($(FIELDS[k]).value); if (r.value != null) { sum += r.value; any = true; } });
+    var t = E.parseNum($("total").value).value;
+    var line = "";
+    if (any) {
+      line = "入れた内訳の合計: " + E.man(sum);
+      if (t) line += "(総額との差 " + E.man(sum - t) + ")";
+    }
+    $("sumline").textContent = line;
+  }
+
+  function render(out) {
+    var res = $("results");
+    res.textContent = "";
+    var head = el("div", "box summary");
+    var h = el("h2", null, "確かめる点: " + out.warnCount + "件(比べられた項目: " + out.comparedCount + ")");
+    h.tabIndex = -1;
+    head.appendChild(h);
+    head.appendChild(el("p", null, out.warnCount
+      ? "下の「聞き方の例」を、次の打ち合わせの前にベンダーへ送ってください。まとめた文を一番下に用意しています。答えが出そろうまで、金額の判断は保留にして構いません。"
+      : out.comparedCount
+        ? "比べられた " + out.comparedCount + " 項目では、目安から大きく外れた点はありませんでした。見積もりの前提(画面の数・データの件数など)を書面でもらっておくと、後の追加費用の線引きに使えます。"
+        : out.filledCount
+          ? "入れた内訳だけでは、目安と比べられる項目がありませんでした。要件定義・テスト・プロジェクト管理の金額を見積書から入れてください。"
+          : "入力された数字だけでは、目安と比べられる項目がありませんでした。下の聞き方で工程ごとの内訳をもらってから、もう一度入れてください。"));
+    var p = el("p", "more");
+    p.appendChild(document.createTextNode("比べる相手が1社分しか無いとき: "));
+    p.appendChild(link(E.NOTE.note8));
+    head.appendChild(p);
+    res.appendChild(head);
+    out.cards.forEach(function (c) { res.appendChild(renderCard(c)); });
+
+    var text = E.composeAsks(out.asks);
+    if (text) {
+      var box = el("div", "box copy");
+      box.appendChild(el("h3", null, "聞き方の例をまとめた文"));
+      box.appendChild(el("p", "hint", "そのままメールに貼れます。社名や宛名は書き足してください。"));
+      var ta = el("textarea");
+      ta.id = "asktext";
+      ta.readOnly = true;
+      ta.value = text;
+      ta.setAttribute("aria-label", "聞き方の例をまとめた文");
+      box.appendChild(ta);
+      var btn = el("button", null, "文をコピーする");
+      btn.type = "button";
+      var done = el("span", "copied");
+      done.setAttribute("role", "status");
+      btn.addEventListener("click", function () {
+        var ok = function () { done.textContent = "コピーしました"; };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(ok, function () { ta.select(); done.textContent = "選択しました。コピーしてください"; });
+        } else {
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          var copied = false;
+          try { copied = document.execCommand("copy"); } catch (e) { copied = false; }
+          if (copied) ok(); else done.textContent = "選択しました。コピーしてください";
+        }
+        if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "copy-asks", title: "聞き方の文をコピーした", event: true });
+      });
+      box.appendChild(btn);
+      box.appendChild(done);
+      var s3 = el("p", "more");
+      s3.appendChild(document.createTextNode("RFP から提案の評価、要件定義のレビューまで、発注の流れ全体をそろえるなら: "));
+      s3.appendChild(link(E.NOTE.set3));
+      box.appendChild(s3);
+      res.appendChild(box);
+    }
+
+    res.hidden = false;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    res.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    h.focus({ preventScroll: true });
+
+    if (window.goatcounter) {
+      if (window.goatcounter.bind_events) window.goatcounter.bind_events();
+      if (window.goatcounter.count) window.goatcounter.count({ path: "check-run", title: "確かめる点を出した", event: true });
+    }
+  }
+
+  E.SOURCES.forEach(function (s) { $("sources").appendChild(el("li", null, s)); });
+  Object.keys(FIELDS).forEach(function (k) { $(FIELDS[k]).addEventListener("input", updateSum); });
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearErrors();
+    var r = readInput();
+    if (r.error) { showError(r.error); return; }
+    var out = E.evaluate(r.input);
+    if (out.error) { showError(out.error); return; }
+    render(out);
+  });
+})();
+</script>
+<!-- GoatCounter(訪問数だけを数える。Cookie を使わない) -->
+<script data-goatcounter="https://donyu-tebiki.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+</body>
+</html>
