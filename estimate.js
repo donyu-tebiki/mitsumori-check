@@ -32,8 +32,8 @@
   ];
 
   var NOTE = {
-    note8:  { url: "https://note.com/donyu_tebiki/n/n5e4980fdd992", text: "見積もりが妥当か、1社分しか無いとき(本文は無料)", id: "res-note8" },
-    note6:  { url: "https://note.com/donyu_tebiki/n/n36498e035fb1", text: "見積もりが「一式」で内訳を出してくれないとき(無料)", id: "res-note6" },
+    book4:  { url: "https://www.amazon.co.jp/dp/B0HLWDJ2VP", text: "Kindle本『「言われた日」の手引き』第4章 —— 見積もりが1社分しか無く、妥当かを聞かれたとき(有料)", id: "res-book4" },
+    book3:  { url: "https://www.amazon.co.jp/dp/B0HLWDJ2VP", text: "Kindle本『「言われた日」の手引き』第3章 —— 内訳を頼んでも「一式」が返ってきたとき(有料)", id: "res-book3" },
     note16: { url: "https://note.com/donyu_tebiki/n/nd81338783ec5", text: "契約の前に手元に残す1枚 —— 見積もりの前提の「数」の一覧(本文は無料)", id: "res-note16" },
     set3:   { url: "https://note.com/donyu_tebiki/n/ndfa9d01b7a0a", text: "RFP・提案評価・要件定義レビューの3点セット(有料)", id: "res-set3" },
     rfp:    { url: "https://note.com/donyu_tebiki/n/nf4d67e9caf37", text: "RFP雛形＋書き方ガイド(見積もりの前提をそろえて出す・有料)", id: "res-rfp" },
@@ -109,7 +109,7 @@
           (lr >= BENCH.lump.strong ? "総額のかなりの部分が、中身の分からない金額です。" : "中身の分からない金額が、無視できない割合あります。") +
           "「一式」の中に何が入っているかが分からないと、後で「それは含まれていません」と言われたときに確かめようがありません。",
           "一式となっている " + man(p.lump) + " について、作業の項目と、それぞれの工数(人日)を分けて出していただけますか。データ移行が含まれる場合は、件数と回数の前提も教えてください。",
-          BENCH.lump.src, NOTE.note6));
+          BENCH.lump.src, NOTE.book3));
       } else {
         cards.push(card("ok", "「一式」は総額の " + pct(lr) + " です", "内訳の無い金額は小さめです。", null, BENCH.lump.src, null));
       }
@@ -120,7 +120,7 @@
       cards.push(card("na", "工程ごとの比率は出せません",
         "工程ごとの金額が入っていません。見積書に工程ごとの内訳が無い場合は、それ自体が確かめる点になります(下の聞き方を使えます)。",
         "工程ごと(要件定義・設計・プログラム作成・テスト・移行・管理)の金額と工数を、分けて出していただけますか。",
-        null, NOTE.note6));
+        null, NOTE.book3));
     } else if (onlyLump) {
       cards.push(card("na", "工程ごとの比率は出せません",
         "入力が「一式」だけなので、工程ごとの比率は出せません。管理やテストの費用も一式に含まれていると考えられます。", null, null, null));

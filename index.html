@@ -152,15 +152,14 @@ footer ol { padding-left: 1.4em; }
       <li>出てきた「聞き方の例」を、次の打ち合わせの前にメールで送っておくと、その場で答えが出やすくなります。</li>
       <li>目安から外れていても、それだけで高い・おかしいとは言えません。規模・業種・作り方で比率は動きます。<strong>外れている理由を、ベンダーの言葉で説明してもらうこと</strong>が目的です。</li>
       <li>工程の目安は、主に大手の開発会社が提供したプロジェクトの<strong>工数</strong>の集計です。小規模な案件や、金額での比率とは一致しないことがあります。</li>
-      <li>比べる相手が1社分しか無いときは、他社の金額ではなく「自社で減る手間」と比べる方法があります(下の記事)。</li>
+      <li>比べる相手が1社分しか無いときは、他社の金額ではなく「自社で減る手間」と比べる方法があります(下の本の第4章)。</li>
     </ul>
   </div>
 
   <h2>あわせて読む</h2>
   <div class="box">
     <ul>
-      <li><a href="https://note.com/donyu_tebiki/n/n5e4980fdd992" data-goatcounter-click="out-note8">見積もりが妥当か、1社分しか無いとき。比べる相手は他社の金額ではなく、自社で減る手間です</a>(本文は無料)</li>
-      <li><a href="https://note.com/donyu_tebiki/n/n36498e035fb1" data-goatcounter-click="out-note6">見積もりが「一式」で内訳を出してくれないとき。いちばん金額が割れるデータ移行の3点を先に確かめる</a>(無料)</li>
+      <li><a href="https://www.amazon.co.jp/dp/B0HLWDJ2VP" data-goatcounter-click="out-book">Kindle本『発注担当者のための「言われた日」の手引き』</a> —— 見積もりが1社分しか無いとき(第4章)、内訳を頼んでも「一式」が返ってきたとき(第3章)など10の場面(有料)</li>
       <li><a href="https://note.com/donyu_tebiki/n/nd81338783ec5" data-goatcounter-click="out-note16">契約の前に手元に残す1枚。見積もりの前提になっている「数」の一覧</a>(本文は無料)</li>
       <li><a href="https://note.com/donyu_tebiki/n/nf4d67e9caf37" data-goatcounter-click="out-rfp">RFP(提案依頼書)雛形＋書き方ガイド</a> —— 見積もりの前提をそろえて出すための雛形(有料)</li>
       <li><a href="https://note.com/donyu_tebiki/n/nb8c84e15b913" data-goatcounter-click="out-req">要件定義レビュー＆合意チェックリスト</a> —— どこから先が追加費用かを線引きする道具(有料)</li>
@@ -176,7 +175,7 @@ footer ol { padding-left: 1.4em; }
   </footer>
 </main>
 
-<script src="estimate.js"></script>
+<script src="estimate.js?v=20261227"></script>
 <script>
 (function () {
   "use strict";
@@ -287,7 +286,7 @@ footer ol { padding-left: 1.4em; }
           : "入力された数字だけでは、目安と比べられる項目がありませんでした。下の聞き方で工程ごとの内訳をもらってから、もう一度入れてください。"));
     var p = el("p", "more");
     p.appendChild(document.createTextNode("比べる相手が1社分しか無いとき: "));
-    p.appendChild(link(E.NOTE.note8));
+    p.appendChild(link(E.NOTE.book4));
     head.appendChild(p);
     res.appendChild(head);
     out.cards.forEach(function (c) { res.appendChild(renderCard(c)); });
